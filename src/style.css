@@ -246,3 +246,4 @@ body{overflow:auto}#app{height:auto;display:flex;flex-direction:column}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 #app[data-l=pro4] .pads button{font-size:10px;padding:0}
 #app[data-l=pro4] .voc{font-size:10.5px;padding:0}
+#stabs button{flex:1 1 auto}

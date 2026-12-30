@@ -49,7 +49,7 @@ class Deck {
       this.cues = (m.cues || []).map(c => c && { ...c, p: c.p * sr }); this.loops = (m.loops || []).map(l => l && { s: l.s * sr, e: l.e * sr, b: l.b }); this.cue = m.cue != null && m.cue * sr < this.len - sr * .5 ? m.cue * sr : this.first;
       this.setGain(m.gain); if (!eL) { eL = L.slice(); eR = R.slice(); } AU.send({ c: 'load', d: this.i, L: eL, R: eR, seq, beat: this.bpm ? this.beat() : 0, anchor: this.anchor, pos: this.cue }, [eL.buffer, eR.buffer]);
       this.rep = { p: this.cue, v: 0, t: 0, on: false }; WK.postMessage({ t: 'analyze', d: this.i, seq, sr, L, R, skipBeat: !!m.bpm }, [L.buffer, R.buffer]);
-      this.setSemi(o.semi || 0); if (!this.sync) this.send('tempo', { v: this.tempo }); this.loading = false; this.cover(); this.paint(); UI.list(); if (o.play) this.play(); return true;
+      this.setSemi(o.semi || 0); if (!this.sync) this.send('tempo', { v: this.tempo }); this.loading = false; this.cover(); this.paint(); UI.list(); UI.taken(tr.id); if (o.play) this.play(); return true;
     } catch (e) {
       if (seq !== this.seq) return false; this.blank(); this.paint(); console.warn('load', e);
       toast(e.message === 'long' ? t('tooLong') : e.name === 'NotAllowedError' || e.message === 'access' ? t('needFolder') : e.name === 'NotFoundError' ? t('notFound') : t('cantPlay') + ': ' + (tr.name || tr.title)); return false;
@@ -91,6 +91,7 @@ class Deck {
     else this.send('sync', { to: -1 }); this.sync = on; this.tr();
   }
   setTempo(v, ui) { this.tempo = v; this.send('tempo', { v }); if (!ui) UI.pitch(this); this.num(); }
+  stepTempo(n) { if (!this.len) return; if (this.sync) this.setSync(false); const c = Math.round((this.tempo - 1) * 1000), m = Math.max(opt.range * 10, Math.abs(c)); this.setTempo(1 + clamp(c + n, -m, m) / 1000); }   // n steps of 0.1 %
   setSemi(v) { this.semi = clamp(v, -12, 12); this.send('semi', { v: this.semi }); this.num(); }
   matchKey() { const m = this.master(); if (!m || m.key == null || this.key == null) return toast(t('noSync')); const [a, x] = camelot(shiftKey(m.key, m.semi)); for (const pass of [0, 1]) for (const s of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, 6]) { const [b, y] = camelot(shiftKey(this.key, s)), d = Math.min((a - b + 12) % 12, (b - a + 12) % 12); if ((d === 0) || (pass && d === 1 && x === y)) return this.setSemi(s); } }
 
